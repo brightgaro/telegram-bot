@@ -366,7 +366,7 @@ test("squadFlowsMessage formats single market with Side A and Side B", () => {
   const message = squadFlowsMessage(flows[0]);
 
   // Contains market header
-  assert.match(message, /📊 \*Squad Market #42 Net Flows\*/);
+  assert.match(message, /📊 \*Squad Market \\#42 Net Flows\*/);
 
   // Contains Side A and Side B labels
   assert.match(message, /\*Side A\*/);
@@ -390,8 +390,8 @@ test("squadFlowsMessage formats multiple markets collection", () => {
   const message = squadFlowsMessage(flows);
 
   assert.match(message, /📊 \*Squad Market Net Flows\*/);
-  assert.match(message, /\*Market #1\*/);
-  assert.match(message, /\*Market #2\*/);
+  assert.match(message, /\*Market \\#1\*/);
+  assert.match(message, /\*Market \\#2\*/);
   assert.ok(message.includes("1\\.0000000 USDC"));
   assert.ok(message.includes("2\\.0000000 USDC"));
 });
