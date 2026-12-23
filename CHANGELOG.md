@@ -8,6 +8,14 @@ All notable changes to this project are documented here.
 
 ### Fixed
 
+**Bounded unknown-command hint cooldowns**
+
+- The in-memory per-chat cooldown map in `src/commands/unknown.ts` now holds at
+  most `MAX_HINT_MAP_SIZE` (10,000) chats. When a new chat arrives at capacity,
+  expired cooldowns are dropped first, then the oldest one if the map is still
+  full; a chat evicted that way may get another hint before its 30-second
+  cooldown ends. Covered by `tests/unknown-command.test.mjs`.
+
 **Durable state writes across power loss** (#1322)
 
 - The cursor, counters, cursor backup metadata and message-index writers now
