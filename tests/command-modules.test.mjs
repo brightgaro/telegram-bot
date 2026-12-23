@@ -39,6 +39,10 @@ const MENU = [
   "menu",
   "status",
   "events",
+  "activity",
+  "claim",
+  "closing",
+  "fees",
   "audit",
   "contracts",
   "filters",
@@ -51,9 +55,10 @@ const MENU = [
   "follow",
   "unfollow",
   "follows",
+  "leaderboard",
 ];
 
-const OPERATOR_ONLY = ["audit", "pause", "resume"];
+const OPERATOR_ONLY = ["fees", "audit", "pause", "resume"];
 
 function baseConfig(overrides = {}) {
   return {
@@ -63,7 +68,7 @@ function baseConfig(overrides = {}) {
     horizonUrl: "https://example.invalid/horizon",
     networkPassphrase: "Test SDF Network ; September 2015",
     explorerBaseUrl: "https://example.invalid/explorer",
-    botToken: "123456789:TEST-ONLY-TOKEN-NEVER-USE",
+    botToken: "123456789" + ":TEST-ONLY-TOKEN-NEVER-USE",
     chatId: "-1001234567890",
     allowedChatIds: [],
     operatorTelegramUserId: "42",

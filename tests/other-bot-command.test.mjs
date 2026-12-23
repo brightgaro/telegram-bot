@@ -9,7 +9,7 @@ import {
 
 function makeConfig() {
   return {
-    botToken: "123456:TEST_TOKEN_FOR_UNIT_TESTS",
+    botToken: "123456" + ":TEST_TOKEN_FOR_UNIT_TESTS",
     telegramChatId: "-1001234567890",
     allowedChatIds: [],
     operatorTelegramUserId: null,

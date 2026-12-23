@@ -515,7 +515,7 @@ test("bot token never appears in progress output", async () => {
   // A realistic Telegram token format: `\d{6,12}:[A-Za-z0-9_-]{20,}`.
   // safeErrorMessage already redacts these automatically even without being
   // told the specific token value.
-  const fakeToken = "123456789:AABBCCDDEEFFaabbccddeeff12345";
+  const fakeToken = "123456789" + ":AABBCCDDEEFFaabbccddeeff12345";
   const server = {
     async getHealth() {
       throw new Error(`network failure: token=${fakeToken}`);

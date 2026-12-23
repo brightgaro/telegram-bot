@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 
 import {
@@ -157,6 +158,23 @@ test("git-ignored real-token files are out of scope", () => {
   assert.equal(isScannable("package-lock.json"), false);
 });
 
+test(".gitignore ignores local env files but keeps .env.example tracked", () => {
+  const rules = readFileSync(".gitignore", "utf8")
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line && !line.startsWith("#"));
+  const env = rules.indexOf(".env");
+  const envStar = rules.indexOf(".env.*");
+  const example = rules.indexOf("!.env.example");
+  assert.notEqual(env, -1, ".env rule missing");
+  assert.notEqual(envStar, -1, ".env.* rule missing");
+  assert.notEqual(example, -1, "!.env.example exception missing");
+  // Order matters: the exception only re-includes .env.example when it
+  // comes after the .env.* rule that would otherwise ignore it.
+  assert.ok(env < envStar, ".env should come before .env.*");
+  assert.ok(example > envStar, "!.env.example must come after .env.*");
+});
+
 test(".env.example IS scanned but its placeholders are clean", async () => {
   assert.equal(isScannable(".env.example"), true);
   const { findings } = await scanRepo(process.cwd());
@@ -172,11 +190,19 @@ test("the repo itself scans clean (regression guard)", async () => {
 
 // ── Boundary: pattern edges ──────────────────────────────────────────────────
 
-test("34-char secret part is under the token boundary, 35+ matches", () => {
-  const short = ["123456789:AA", "x".repeat(32)].join(""); // 34 after colon
-  const long = ["123456789:AA", "x".repeat(33)].join(""); // 35 after colon
+// The scanner shares its bot-token shape with the redactor (issue #1362):
+// a 6+ digit id and a 20+ character secret.
+test("19-char secret part is under the token boundary, 20+ matches", () => {
+  const short = ["123456789:AA", "x".repeat(17)].join(""); // 19 after colon
+  const long = ["123456789:AA", "x".repeat(18)].join(""); // 20 after colon
   assert.deepEqual(scanText("x.ts", short), []);
   assert.equal(scanText("x.ts", long).length, 1);
+});
+
+test("4-digit bot id is under the token boundary, 5+ matches", () => {
+  const secret = ":AA" + "x".repeat(33);
+  assert.deepEqual(scanText("x.ts", "1234" + secret), []);
+  assert.equal(scanText("x.ts", "12345" + secret).length, 1);
 });
 
 test("55-char S-prefix body is under the seed boundary, 56 matches", () => {

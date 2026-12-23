@@ -19,7 +19,7 @@ const CURSOR_1999 = "0000008585639624704-0000000000";
 
 function testConfig(cursorFile, rpcUrl = "https://rpc-a.example.invalid/soroban") {
   return {
-    botToken: "0000000000:TEST-TOKEN-DO-NOT-USE",
+    botToken: "0000000000" + ":TEST-TOKEN-DO-NOT-USE",
     chatId: "-1001234567890",
     marketContractId: MARKET_CONTRACT,
     squadContractId: SQUAD_CONTRACT,

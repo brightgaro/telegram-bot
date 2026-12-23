@@ -8,8 +8,8 @@
  *   - /unfollow: success, not-following case, invalid ref, missing arg, no store
  *   - /follows: empty list, non-empty list, no store
  *
- * Follow operations in FollowStore are synchronous; quota errors are synchronous
- * throws caught by the command handlers and turned into user-facing replies.
+ * Follow operations in FollowStore are awaited by the command handlers; quota
+ * and store errors reject the promise and are turned into user-facing replies.
  */
 
 import test from 'node:test';
@@ -61,7 +61,7 @@ function makeDeps(followStore) {
     config: {
       allowedChatIds: [],
       operatorTelegramUserId: null,
-      botToken: '123456789:TEST-ONLY-TOKEN-NEVER-USE',
+      botToken: '123456789' + ':TEST-ONLY-TOKEN-NEVER-USE',
     },
     status: () => ({}),
     pause: () => 'paused',

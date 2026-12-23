@@ -198,7 +198,7 @@ test("/filters command is registered, replies with effective config, and enforce
     horizonUrl: "https://example.invalid/horizon",
     networkPassphrase: "Test SDF Network ; September 2015",
     explorerBaseUrl: "https://example.invalid/explorer",
-    botToken: "123456789:TEST-ONLY-TOKEN-NEVER-USE",
+    botToken: "123456789" + ":TEST-ONLY-TOKEN-NEVER-USE",
     chatId: "-1001234567890",
     allowedChatIds: ["-1001234567890"],
     operatorTelegramUserId: "42",

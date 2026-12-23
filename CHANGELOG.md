@@ -1,15 +1,80 @@
 # Changelog
 
+**Internal import migration:** The `src/stellar/archive-coverage.ts` and `src/utils/markdown.ts` shims were removed. Import archive directory adapters from `src/stellar/archive.ts`, scan coverage and report helpers from `src/stellar/scan-jsonl.ts`, and `escapeMd` from `src/notifications/format.ts`.
+
 All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Fixed
+
+**Durable state writes across power loss** (#1322)
+
+- The cursor, counters, cursor backup metadata and message-index writers now
+  fsync the temp file before the rename and fsync the directory after it
+  (`writeFileDurable` in `src/utils/durable-write.ts`), so a power loss can no
+  longer leave an empty or truncated state file behind a committed rename.
+  Directory fsync is best-effort on platforms that do not support it (Windows,
+  some network file systems). File formats and temp-file names are unchanged;
+  see `docs/state-files.md`. Covered by `tests/durable-write.test.mjs`.
+
 ### Added
+
+**Bounded closing-soon and leaderboard messages**
+
+- `closingSoonMessages(markets, nowMs, options?)` and `leaderboardMessages(rows, options?)`
+  return Telegram-bounded MarkdownV2 pages (each at most 4096 characters). Pages hold whole
+  rows only, so no MarkdownV2 escape or entity is cut in half; every page of a multi-page
+  list repeats the title with `(page/total)`, and leaderboard ranks keep counting across pages.
+  `options.maxLength` sets the page budget; `options.maxRows` caps the list with an
+  `…and N more` line. A list that fits comes back as one page identical to the existing
+  singular builder. Built on the new `formatMarkdownListPages()` in
+  `src/notifications/format.ts`, which uses `splitTelegramMessage()`. Covered by
+  `tests/list-pages.test.mjs`.
+
+**`/closing [horizon]` command** (#1291)
+
+- Lists open squad markets whose deadline falls within the horizon, soonest
+  first, using the injected clock (`deps.now`). The horizon is `<n>m`, `<n>h`
+  or `<n>d` (a bare number means hours), from `1m` to `7d`, default `24h`;
+  anything else replies with a usage message. At most 20 markets are listed,
+  then a count of the rest.
+- The retained event window (`RecentEventStore`) now also keeps squad
+  `market_created` / `resolved` events, exposed as
+  `poller.recentSquadEvents()` and `CommandDeps.recentSquadEvents`.
+  `closingSoonMessage()` takes an optional `{ horizonLabel }`; without it the
+  output is unchanged. Covered by `tests/closing-command.test.mjs`.
+
+**Scan diff JSON output** (#1315)
+
+- `npm run scan-diff -- <before.json> <after.json> --json` prints a versioned
+  `{ schemaVersion, before, after, diffs }` document instead of the text
+  report, described by `docs/schemas/scan-diff.schema.json`. Big integers are
+  decimal strings, an absent `before`/`after` key means the field did not
+  exist in that report and `null` means it was null. Text output and exit codes
+  are unchanged; `formatDiffsJson()` and `SCAN_DIFF_SCHEMA_VERSION` are
+  exported from `src/scan-diff-cli.ts`. Covered by
+  `tests/scan-diff-cli.test.mjs`.
+
+**Root config reference check** (#1348)
+
+- `npm run check:config-refs` (`scripts/check-config-references.mjs`) reads the
+  Git index and fails when a tracked root-level config file is not named by any
+  other tracked non-markdown file, which is the class of bug that let the stray
+  `postcss.configs.mjs` (a Tailwind PostCSS config for a plugin this repository
+  never installed) live at the root unread. Convention-loaded files are exempt
+  through the commented `CONVENTION_REFERENCED_CONFIG_FILES` map, so each
+  exemption is a reviewed line rather than a silent allowlist entry. Wired into
+  CI's `scan-secrets` job, covered by `tests/config-references.test.mjs` and
+  documented in `CONTRIBUTING.md` and `docs/npm-scripts.md`.
+- Removed the dead `postcss.configs.mjs` entry from
+  `scripts/root-files-allowlist.mjs`; the file itself was already deleted, so
+  the allowlist kept naming a config that no longer exists.
 
 **Archive coverage comparison**
 
 - `compareLedgerCoverage(first, second, options?)` in
-  `src/stellar/scan-jsonl.ts` (re-exported by `src/stellar/archive-coverage.ts`)
+  `src/stellar/scan-jsonl.ts`
   compares two ledger captures and reports missing and overlapping ledger spans
   with stable per-side event counts, per-ledger count drift and spans present
   only in the second capture.
@@ -171,6 +236,15 @@ All notable changes to this project are documented here.
 
 ### Changed
 
+- `closingSoonMessage()` / `leaderboardMessage()` now flatten line breaks inside a market
+  question or challenger address to a space, so an untrusted value cannot split its row or fake
+  extra rows. Output for single-line values is unchanged.
+- `src/notifications/format.ts`: removed duplicated `FormatDigestPagesOptions`, `DigestEntry`
+  and `formatDigestPages` declarations and an orphaned completeness-based `digestHeader` that
+  shadowed the paged one, added the missing `DigestPeriodCompleteness` type import, and defined
+  the `utf16Length` helper `splitTelegramMessage()` called but nothing declared. Without these the
+  module did not compile or load. Completeness labels in `formatDigest` headers are not wired up
+  on this baseline (see `tests/digest-grouping.test.mjs`); that is left for a separate fix.
 - `clip()` in `src/notifications/format.ts` is now `export`ed (was a module-private
   function). No callers outside the module existed before; making it exported enables direct
   testing without duplication.
@@ -185,6 +259,22 @@ All notable changes to this project are documented here.
   verbatim with its original spelling; the redundant public/neutral key sets are
   removed so the keep rule ("not private → kept") is explicit. Covered by
   `tests/app-links.test.mjs`.
+- `highlightLevel()` in `src/notifications/highlights.ts` now rejects highlight
+  thresholds where `huge` is below `large` (after defaults are applied) with
+  `InvalidHighlightThresholdsError`, instead of silently swapping their
+  precedence. The new `validateHighlightThresholds()` runs the same check. A
+  threshold `<= 0` still turns that level off, equal thresholds still classify
+  as `huge`, and defaults are unchanged. For affected stake/deposit events,
+  `formatEvent()` (MarkdownV2) renders its existing fallback message and
+  `formatPlainTextEvent()` its minimal line, as they do for an invalid marker;
+  the HTML formatter does not use highlights and is unaffected. Covered by
+  `tests/highlights.test.mjs`.
+- The production Docker image (`runner` stage) now starts with
+  `CMD ["node", "dist/index.js"]` instead of `CMD ["npm", "start"]`, so node is
+  PID 1 and `SIGTERM` from `docker stop` or an orchestrator reaches the graceful
+  shutdown drain directly. Same entry point as `npm start`; no configuration
+  change. The README "Graceful shutdown" section documents the drain and grace
+  period under this entrypoint. Covered by `tests/dockerfile-cmd.test.mjs`.
 
 ### Tests
 

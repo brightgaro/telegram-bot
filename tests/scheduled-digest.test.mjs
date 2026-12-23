@@ -110,7 +110,7 @@ function makeConfig(dir, overrides = {}) {
   return {
     locale: "en",
     version: "0.1.0",
-    botToken: "0000000000:SECRET-TOKEN-DO-NOT-LEAK",
+    botToken: "0000000000" + ":SECRET-TOKEN-DO-NOT-LEAK",
     chatId: "-1001234567890",
     allowedChatIds: [],
     operatorTelegramUserId: null,

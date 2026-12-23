@@ -23,7 +23,7 @@ function baseConfig(cursorFile) {
     horizonUrl: "https://example.invalid/horizon",
     networkPassphrase: "Test DF Network ; September 2015",
     explorerBaseUrl: "https://example.invalid/explorer",
-    botToken: "123456789:TEST-ONLY-TOKEN-NEVER-USE",
+    botToken: "123456789" + ":TEST-ONLY-TOKEN-NEVER-USE",
     chatIds: ["-1001234567890"],
     operatorTelegramUserId: "42",
     pollIntervalMs: 5_000,

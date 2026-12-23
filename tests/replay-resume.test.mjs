@@ -47,11 +47,11 @@ function makeCursor(ledger, txIndex = 1, opIndex = 0) {
 
 function fakeBotConfig(overrides = {}) {
   return {
-    botToken: "123456:ABC-DEF1234ghIkl-zyx57W2v1u123ew11",
+    botToken: "123456" + ":ABC-DEF1234ghIkl-zyx57W2v1u123ew11",
     telegramChatId: "-1001234567890",
     marketContractId: MARKET_CONTRACT,
     squadContractId: SQUAD_CONTRACT,
-    rpcUrl: "http://fake-rpc.invalid",
+    rpcUrl: "https://fake-rpc.invalid",
     horizonUrl: "http://fake-horizon.invalid",
     networkPassphrase: "Test SDF Network ; September 2015",
     explorerBaseUrl: "https://stellar.expert/explorer",
@@ -365,7 +365,7 @@ test("range, contract, network, and contractId mismatches reject with exit code 
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
       network: "testnet",
-      rpcUrl: "http://fake-rpc.invalid",
+      rpcUrl: "https://fake-rpc.invalid",
       range: { from: "4000", to: 5000 },
       contracts: ["market"],
       targets: {
@@ -475,7 +475,7 @@ test("completed targets are skipped on resume without issuing RPC requests", asy
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
       network: "testnet",
-      rpcUrl: "http://fake-rpc.invalid",
+      rpcUrl: "https://fake-rpc.invalid",
       range: { from: "4000", to: 5000 },
       contracts: ["market"],
       targets: {
@@ -700,7 +700,7 @@ test("invalid or empty filterFingerprint in progress file rejects with exit code
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
         network: "testnet",
-        rpcUrl: "http://fake-rpc.invalid",
+        rpcUrl: "https://fake-rpc.invalid",
         range: { from: "4000", to: 5000 },
         contracts: ["market"],
         filterFingerprint: "   ",

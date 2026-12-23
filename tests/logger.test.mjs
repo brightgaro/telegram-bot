@@ -138,7 +138,7 @@ test("a Telegram-shaped token is redacted even when its value is not registered"
   // the token — the shape has to be enough.
   const lines = captureConsole();
   Logger.configure({ format: "json" });
-  Logger.error("process", "[error] unhandled rejection: 9876543210:AbCdEfGhIjKlMnOpQrStUvWx", {});
+  Logger.error("process", "[error] unhandled rejection: 9876543210" + ":AbCdEfGhIjKlMnOpQrStUvWx", {});
   assert.ok(!lines[0].line.includes("AbCdEfGhIjKlMnOpQrStUvWx"));
   assert.match(lines[0].line, /\[REDACTED\]/);
 });

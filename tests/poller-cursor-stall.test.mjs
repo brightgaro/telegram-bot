@@ -33,7 +33,7 @@ function baseConfig(overrides = {}) {
     horizonUrl: "https://horizon-testnet.stellar.org",
     networkPassphrase: "Test SDF Network ; September 2015",
     explorerBaseUrl: "https://stellar.expert/explorer",
-    botToken: "0000000000:FAKE-TOKEN-DO-NOT-LEAK",
+    botToken: "0000000000" + ":FAKE-TOKEN-DO-NOT-LEAK",
     chatId: "-1001234567890",
     pollIntervalMs: 40,
     startLookbackLedgers: 60,

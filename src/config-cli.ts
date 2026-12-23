@@ -9,8 +9,6 @@
  * Exits non-zero if the configuration fails to load.
  */
 
-import path from "node:path";
-import { pathToFileURL } from "node:url";
 
 import {
   ConfigError,
@@ -21,7 +19,7 @@ import {
   type ConfigKeyProvenance,
   type ConfigSource,
 } from "./config.js";
-import { EXIT_ERROR, EXIT_OK } from "./exitCodes.js";
+import { EXIT_ERROR, EXIT_OK, EXIT_USAGE, isDirectExecution } from "./cli.js";
 import { REDACTED, redactText, redactUrl, registerSecrets } from "./redact.js";
 import { DEFAULT_MAX_RESPONSE_BYTES } from "./stellar/rpc-guard.js";
 
@@ -34,6 +32,7 @@ export const KNOWN_CONFIG_KEYS: ReadonlySet<string> = new Set([
   "STELLAR_NETWORK",
   "STELLAR_RPC_URL",
   "STELLAR_RPC_MAX_RESPONSE_BYTES",
+  "ALLOW_INSECURE_RPC",
   "STELLAR_HORIZON_URL",
   "STELLAR_NETWORK_PASSPHRASE",
   "STELLAR_EXPLORER_BASE_URL",
@@ -63,6 +62,8 @@ export const KNOWN_CONFIG_KEYS: ReadonlySet<string> = new Set([
   "EVENT_CATEGORIES",
   "CLAIM_CATEGORIES",
   "AUDIT_FILE",
+  "AUDIT_FILE_MAX_BYTES",
+  "AUDIT_FILE_MAX_GENERATIONS",
   "EVENT_DEDUP_WINDOW",
   "DEAD_LETTER_FILE",
   "DEAD_LETTER_MAX",
@@ -191,6 +192,8 @@ function resolveSettingValue(
       return redactUrl(config.rpcUrl);
     case "STELLAR_RPC_MAX_RESPONSE_BYTES":
       return String(config.rpcMaxResponseBytes ?? DEFAULT_MAX_RESPONSE_BYTES);
+    case "ALLOW_INSECURE_RPC":
+      return String(config.allowInsecureRpc === true);
     case "STELLAR_HORIZON_URL":
       return redactUrl(config.horizonUrl);
     case "STELLAR_NETWORK_PASSPHRASE":
@@ -213,6 +216,10 @@ function resolveSettingValue(
       return String(config.maxNotificationsPerCycle);
     case "AUDIT_FILE":
       return config.auditFile;
+    case "AUDIT_FILE_MAX_BYTES":
+      return String(config.auditFileMaxBytes);
+    case "AUDIT_FILE_MAX_GENERATIONS":
+      return String(config.auditFileMaxGenerations);
     case "EVENT_DEDUP_WINDOW":
       return String(config.dedupWindow);
     case "HEALTH_HOST":
@@ -309,6 +316,12 @@ export async function runConfigCli(
   args: readonly string[] = process.argv.slice(2),
 ): Promise<number> {
   const isJson = args.includes("--json");
+  const known = new Set(["--json", "--help", "-h"]);
+  const unknown = args.find((arg) => !known.has(arg));
+  if (unknown !== undefined) {
+    console.error(`[config] unknown option: ${unknown}\nUsage: node dist/config-cli.js [options]`);
+    return EXIT_USAGE;
+  }
 
   if (args.includes("--help") || args.includes("-h")) {
     console.log(`Usage: node dist/config-cli.js [options]
@@ -350,8 +363,7 @@ Options:
   return EXIT_OK;
 }
 
-const invokedPath = process.argv[1];
-if (invokedPath && import.meta.url === pathToFileURL(path.resolve(invokedPath)).href) {
+if (isDirectExecution(import.meta.url)) {
   runConfigCli()
     .then((code) => {
       if (code !== EXIT_OK) process.exit(code);

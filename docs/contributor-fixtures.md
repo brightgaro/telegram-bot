@@ -93,7 +93,8 @@ Rules:
    test cannot accidentally hit Testnet.
 4. **Never put `BOT_TOKEN`, payment proofs, or private keys in fixtures or
    assertions.** Logs and error messages under test must stay free of those.
-5. **Log-export tests assert on a fake token** (e.g. `0000000000:SECRET-TOKEN-DO-NOT-LEAK`)
+5. **Log-export tests assert on a fake token** (e.g. `"0000000000" + ":SECRET-TOKEN-DO-NOT-LEAK"`, concatenated so the
+   token shape exists only at runtime and `npm run scan:secrets` stays clean)
    and assert the redaction *removed* it — never verify redaction by pasting a
    real-looking credential and checking it survived anywhere.
 

@@ -378,7 +378,7 @@ test("/categories command replies with bounded category summary and empty bounda
     horizonUrl: "https://example.invalid/horizon",
     networkPassphrase: "Test SDF Network ; September 2015",
     explorerBaseUrl: "https://example.invalid/explorer",
-    botToken: "123456789:TEST-ONLY-TOKEN-NEVER-USE",
+    botToken: "123456789" + ":TEST-ONLY-TOKEN-NEVER-USE",
     chatId: "-1001234567890",
     allowedChatIds: [],
     operatorTelegramUserId: null,

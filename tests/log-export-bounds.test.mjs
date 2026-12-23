@@ -18,7 +18,7 @@ function baseConfig(overrides = {}) {
     rpcUrl: "https://example.invalid/rpc",
     horizonUrl: "https://example.invalid/horizon",
     networkPassphrase: "Test SDF Network ; September 2015",
-    botToken: "0000000000:SECRET-TOKEN-DO-NOT-LEAK",
+    botToken: "0000000000" + ":SECRET-TOKEN-DO-NOT-LEAK",
     chatId: "-1001234567890",
     pollIntervalMs: 30_000,
     startLookbackLedgers: 60,

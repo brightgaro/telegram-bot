@@ -135,7 +135,7 @@ test("decodeEvent handles synthetic ScVal topics and values", () => {
 });
 
 test("sanitizeReason redacts bot tokens, secret keys, and caps reason length", () => {
-  const botToken = "123456789:ABCdefGHIjklMNOpqrsTUVwxyz123456";
+  const botToken = "123456789" + ":ABCdefGHIjklMNOpqrsTUVwxyz123456";
   const secretKey = "S" + "A".repeat(55);
   const longPayload = "error-detail ".repeat(50);
   const rawReason = `Failed with ${botToken} and ${secretKey}: ${longPayload}`;

@@ -23,6 +23,12 @@
  */
 
 /** Placeholder, matching the wording the status/health surfaces already use. */
+import {
+  bearerTokenPattern,
+  stellarSecretSeedPattern,
+  telegramBotTokenPattern,
+} from "./secret-detectors.js";
+
 export const REDACTED = "[REDACTED]";
 
 /**
@@ -124,9 +130,10 @@ const PRIVACY_RULES: readonly { kind: PrivacyFinding["kind"]; rule: string; patt
   // Private chat ids: negative group/supergroup ids and large positive user ids.
   { kind: "telegram_chat_id", rule: "chat_id_negative", pattern: /(?<![\w-])-100\d{7,}\b/g },
   { kind: "telegram_chat_id", rule: "chat_id_positive", pattern: /(?<![\w.-])\d{9,12}(?![\w.-])/g },
-  { kind: "secret", rule: "telegram_bot_token", pattern: /\b\d{6,}:[A-Za-z0-9_-]{20,}(?![A-Za-z0-9_-])/g },
-  { kind: "secret", rule: "stellar_seed", pattern: /\bS[A-Z2-7]{55}\b/g },
-  { kind: "secret", rule: "bearer_token", pattern: /\bBearer\s+[A-Za-z0-9._+/=-]{8,}/gi },
+  // Shared with the secret scanner and redaction (src/secret-detectors.js).
+  { kind: "secret", rule: "telegram_bot_token", pattern: telegramBotTokenPattern() },
+  { kind: "secret", rule: "stellar_seed", pattern: stellarSecretSeedPattern() },
+  { kind: "secret", rule: "bearer_token", pattern: bearerTokenPattern() },
   { kind: "secret", rule: "url_userinfo", pattern: /\bhttps?:\/\/[^/\s:@]+:[^/\s@]+@/gi },
 ];
 
@@ -223,9 +230,9 @@ const SAFE_COMPOSITE_KEYS = new Set([
   "idempotency_key",
 ]);
 
-const TELEGRAM_BOT_TOKEN_EXACT_OR_EMBEDDED =
-  /(?:^|(?<![A-Za-z0-9_-]))(?:bot)?\d{5,}:[A-Za-z0-9_-]{20,}(?![A-Za-z0-9_-])/g;
-const STELLAR_SECRET_SEED_RE = /\bS[A-Z2-7]{55}\b/g;
+const TELEGRAM_BOT_TOKEN_EXACT_OR_EMBEDDED = telegramBotTokenPattern();
+const STELLAR_SECRET_SEED_RE = stellarSecretSeedPattern();
+const BEARER_TOKEN_RE = bearerTokenPattern();
 const PUBLIC_TX_HASH_EXACT = /^[0-9a-fA-F]{64}$/;
 const PUBLIC_STELLAR_STRKEY_EXACT = /^[GCM][A-Z2-7]{55,68}$/;
 const NUMERIC_OR_CURSOR_EXACT = /^\d+(?:-\d+)?$/;
@@ -335,7 +342,7 @@ function scrubSecretShapesInValue(
     .replace(STELLAR_SECRET_SEED_RE, placeholder)
     .replace(JWT_SHAPE_RE, placeholder)
     .replace(PREFIXED_API_KEY_RE, placeholder)
-    .replace(/\bBearer\s+[A-Za-z0-9._~+/=-]{8,}/gi, `Bearer ${placeholder}`);
+    .replace(BEARER_TOKEN_RE, `Bearer ${placeholder}`);
 
   if (out !== beforeShapes) return out;
   if (isOpaqueSecretToken(out, placeholder)) return placeholder;
@@ -580,21 +587,18 @@ export const ERROR_REDACTION_RULES: readonly (RedactionRule | FnRedactionRule)[]
   // token that ends in URL punctuation (`…-`, `…_`) must be redacted whole, and
   // `\b` would back-track off the trailing `-` because it is not a word
   // character. `tests/bot.test.mjs` pins exactly that case.
-  { pattern: /\bbot\d{6,}:[A-Za-z0-9_-]{20,}(?![A-Za-z0-9_-])/g, replacement: REDACTED },
-  {
-    pattern: /(?<![A-Za-z0-9_-])\d{6,}:[A-Za-z0-9_-]{20,}(?![A-Za-z0-9_-])/g,
-    replacement: REDACTED,
-  },
+  // The shared detector (src/secret-detectors.js) covers both forms.
+  { pattern: telegramBotTokenPattern(), replacement: REDACTED },
   // The 56-char ed25519 seed strkey, the same shape `audit.ts` scrubs. Public
   // `G…` account and `C…` contract ids are chain identifiers the bot prints on
   // purpose, so they are deliberately not matched.
-  { pattern: /\bS[A-Z2-7]{55}\b/g, replacement: REDACTED },
+  { pattern: stellarSecretSeedPattern(), replacement: REDACTED },
   { pattern: JWT_SHAPE_RE, replacement: REDACTED },
   { pattern: PREFIXED_API_KEY_RE, replacement: REDACTED },
   URL_USERINFO,
   URL_QUERY_CREDENTIAL,
   // Bearer / Authorization echoes.
-  { pattern: /\bBearer\s+[A-Za-z0-9._+/=-]{8,}/gi, replacement: `Bearer ${REDACTED}` },
+  { pattern: bearerTokenPattern(), replacement: `Bearer ${REDACTED}` },
   // `TOKEN=…`, `Authorization: …`, `TELEGRAM_BOT_TOKEN=…` style key/value dumps.
   // The name may carry a prefix, which is exactly how the env names arrive in a
   // config error. The value must be at least 8 opaque characters, so the

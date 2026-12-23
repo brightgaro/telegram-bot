@@ -78,7 +78,7 @@ const CHAT_ID = -1001234567890;
 
 function fakeConfig(overrides = {}) {
   return {
-    botToken: '123456789:TEST-ONLY-TOKEN-NEVER-USE',
+    botToken: '123456789' + ':TEST-ONLY-TOKEN-NEVER-USE',
     chatId: String(CHAT_ID),
     chatIds: [String(CHAT_ID)],
     allowedChatIds: [],

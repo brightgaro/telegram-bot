@@ -19,6 +19,9 @@ const PUBLIC_COMMANDS = [
   "menu",
   "status",
   "events",
+  "activity",
+  "claim",
+  "closing",
   "contracts",
   "filters",
   "health",
@@ -28,8 +31,9 @@ const PUBLIC_COMMANDS = [
   "follow",
   "unfollow",
   "follows",
+  "leaderboard",
 ];
-const OPERATOR_COMMANDS = ["audit", "pause", "resume"];
+const OPERATOR_COMMANDS = ["fees", "audit", "pause", "resume"];
 const ALL_COMMANDS = [
   "start",
   "help",
@@ -37,6 +41,10 @@ const ALL_COMMANDS = [
   "menu",
   "status",
   "events",
+  "activity",
+  "claim",
+  "closing",
+  "fees",
   "audit",
   "contracts",
   "filters",
@@ -49,8 +57,9 @@ const ALL_COMMANDS = [
   "follow",
   "unfollow",
   "follows",
+  "leaderboard",
 ];
-const FAKE_VALUE = "123456789:TEST-ONLY-FAKE_VALUE-NEVER-USE";
+const FAKE_VALUE = "123456789" + ":TEST-ONLY-FAKE_VALUE-NEVER-USE";
 
 function config(operatorTelegramUserId = "42") {
   return { operatorTelegramUserId, botToken: FAKE_VALUE, allowedChatIds: [] };

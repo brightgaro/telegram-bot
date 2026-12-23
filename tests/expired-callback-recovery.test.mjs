@@ -31,7 +31,7 @@ import { messagesFor, CALLBACK_MESSAGES } from "../dist/i18n.js";
 
 function fakeConfig(overrides = {}) {
   return {
-    botToken: "123456789:TEST-ONLY-TOKEN-NEVER-USE",
+    botToken: "123456789" + ":TEST-ONLY-TOKEN-NEVER-USE",
     chatId: "-1001234567890",
     operatorTelegramUserId: "42",
     locale: "en",

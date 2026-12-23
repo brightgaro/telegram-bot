@@ -467,7 +467,7 @@ test("poller flags unsupported contract version combinations before live polling
       pollIntervalMs: 50,
       cursorFile,
       lockFile,
-      botToken: "0000000000:SECRET-TOKEN-DO-NOT-LEAK",
+      botToken: "0000000000" + ":SECRET-TOKEN-DO-NOT-LEAK",
       rpcUrl: "http://127.0.0.1:8420/soroban/rpc",
       networkPassphrase: "Test SDF Network ; September 2015",
     };

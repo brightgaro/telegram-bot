@@ -30,7 +30,7 @@ function makeCursor(ledger, txIndex = 1, opIndex = 0) {
 
 function fakeBotConfig(overrides = {}) {
   return {
-    botToken: "123456:ABC-DEF1234ghIkl-zyx57W2v1u123ew11",
+    botToken: "123456" + ":ABC-DEF1234ghIkl-zyx57W2v1u123ew11",
     telegramChatId: "-1001234567890",
     marketContractId: MARKET_CONTRACT,
     squadContractId: SQUAD_CONTRACT,

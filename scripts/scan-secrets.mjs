@@ -41,6 +41,14 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 
+// The bot-token, seed and Bearer shapes are shared with the privacy review and
+// redaction so all three classify a value the same way (issue #1362).
+import {
+  BEARER_TOKEN_SOURCE,
+  stellarSecretSeedPattern,
+  telegramBotTokenPattern,
+} from "../src/secret-detectors.js";
+
 const execFileP = promisify(execFile);
 
 /**
@@ -51,15 +59,14 @@ const execFileP = promisify(execFile);
 export const PATTERNS = [
   {
     name: "telegram-bot-token",
-    // Bot id, colon, base64url-ish secret part of 35+ chars — the real
-    // BotFather shape, and nothing shorter looks like one.
-    re: /\b\d{9,10}:[A-Za-z0-9_-]{35,}\b/g,
+    // Shared detector: optional `bot` prefix, 6+ digit id, colon, 20+ char secret.
+    re: telegramBotTokenPattern(),
   },
   {
     name: "stellar-secret-seed",
     // Secret strkeys start with `S` and are 56 chars total. Public keys are
     // `G`, contracts `C`, so only an actual seed matches.
-    re: /\bS[A-Z2-7]{55}\b/g,
+    re: stellarSecretSeedPattern(),
   },
   {
     name: "private-key-block",
@@ -72,9 +79,12 @@ export const PATTERNS = [
   {
     name: "bearer-token",
     // `Authorization: Bearer <token>`, `Authorization: <token>`, or a bare
-    // `bearer=<token>` / `Bearer <token>` — the shapes a leaked header or a
-    // pasted curl command actually take.
-    re: /\b(?:authorization\s*[:=]\s*(?:bearer\s+)?|bearer\s*[:=]\s*|bearer\s+)[A-Za-z0-9._~+/=-]{16,}/gi,
+    // `bearer=<token>` — the shapes a leaked header or a pasted curl command
+    // actually take — plus the shared `Bearer <token>` detector.
+    re: new RegExp(
+      `\\b(?:authorization\\s*[:=]\\s*(?:bearer\\s+)?|bearer\\s*[:=]\\s*)[A-Za-z0-9._~+/=-]{16,}|${BEARER_TOKEN_SOURCE}`,
+      "gi",
+    ),
   },
   {
     name: "generic-assignment",

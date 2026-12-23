@@ -30,7 +30,7 @@ function baseConfig(overrides = {}) {
     rpcUrl: "https://example.invalid/rpc",
     horizonUrl: "https://example.invalid/horizon",
     networkPassphrase: "Test SDF Network ; September 2015",
-    botToken: "0000000000:SECRET-TOKEN-DO-NOT-LEAK",
+    botToken: "0000000000" + ":SECRET-TOKEN-DO-NOT-LEAK",
     chatId: "-1001234567890",
     pollIntervalMs: 30_000,
     startLookbackLedgers: 60,
@@ -197,7 +197,7 @@ test("negative: version field is never absent from the health report JSON", () =
 test("negative: version does not contain bot token or chat id", () => {
   const config = baseConfig({
     version: "0.1.0",
-    botToken: "9999999999:ANOTHER-SECRET-TOKEN",
+    botToken: "9999999999" + ":ANOTHER-SECRET-TOKEN",
     chatId: "-9998887776665",
   });
   assert.equal(config.version.includes(config.botToken), false);

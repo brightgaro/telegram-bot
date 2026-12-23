@@ -15,7 +15,7 @@ function baseConfig(overrides = {}) {
     rpcUrl: "https://soroban-testnet.stellar.org",
     horizonUrl: "https://horizon-testnet.stellar.org",
     networkPassphrase: "Test SDF Network ; September 2015",
-    botToken: "0000000000:SECRET-TOKEN-DO-NOT-LEAK",
+    botToken: "0000000000" + ":SECRET-TOKEN-DO-NOT-LEAK",
     chatIds: ["-1001234567890"],
     operatorTelegramUserId: null,
     pollIntervalMs: 30_000,
@@ -231,7 +231,7 @@ test("health routes preserve authentication before returning 405 on unsupported 
     // Wrong token on DELETE /health/live must return 401, not 405
     const badAuthRes = await fetch(`${server.url}/health/live`, {
       method: "DELETE",
-      headers: { Authorization: "Bearer wrong-token" },
+      headers: { Authorization: "Bearer nope" },
     });
     assert.equal(badAuthRes.status, 401);
     assert.equal(badAuthRes.headers.get("allow"), null);

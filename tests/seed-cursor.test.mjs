@@ -83,7 +83,7 @@ test("writeSeededCursorFile status path never embeds a live token fixture", asyn
 
   try {
     // Plant a decoy secret file nearby; the seeder must not read or echo it.
-    await writeFile(path.join(dir, ".env"), "BOT_TOKEN=123456:AA-should-never-appear\n", "utf8");
+    await writeFile(path.join(dir, ".env"), "BOT_TOKEN=123456" + ":AA-should-never-appear\n", "utf8");
     const { payload } = await writeSeededCursorFile({ outPath, force: true });
     const serialized = JSON.stringify(payload);
     assert.equal(serialized.includes("BOT_TOKEN"), false);

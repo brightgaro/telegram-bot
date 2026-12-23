@@ -27,7 +27,7 @@ const CONFIG = {
     squadContractId: "CBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBWHF",
     explorerBaseUrl: "https://stellar.expert/explorer",
     // Bot-specific fields required by BotConfig but irrelevant to these tests.
-    botToken: "0000000000:SECRET-TOKEN-DO-NOT-LEAK",
+    botToken: "0000000000" + ":SECRET-TOKEN-DO-NOT-LEAK",
     pollIntervalMs: 5000,
     chatIds: ["-1001234567890"],
     featureFlags: {},

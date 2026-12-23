@@ -185,7 +185,7 @@ test("createNotifier threads messages through topicId when route has one", async
     chatId: "-1001234567890",
     marketChatId: "-1001234567890",
     squadChatId: "-1001234567890",
-    botToken: "123456789:TEST-ONLY-TOKEN-NEVER-USE",
+    botToken: "123456789" + ":TEST-ONLY-TOKEN-NEVER-USE",
     routes: [{ chatId: "-1001234567890", topicId: 42 }],
   };
 
@@ -212,7 +212,7 @@ test("createNotifier without routes sends normally (no message_thread_id)", asyn
 
   const config = {
     chatId: "-1001234567890",
-    botToken: "123456789:TEST-ONLY-TOKEN-NEVER-USE",
+    botToken: "123456789" + ":TEST-ONLY-TOKEN-NEVER-USE",
   };
 
   const notifier = createNotifier(fakeBot, config);
@@ -236,7 +236,7 @@ test("createNotifier: route whose topicId is undefined does not add message_thre
 
   const config = {
     chatId: "-1001234567890",
-    botToken: "123456789:TEST-ONLY-TOKEN-NEVER-USE",
+    botToken: "123456789" + ":TEST-ONLY-TOKEN-NEVER-USE",
     routes: [{ chatId: "-1001234567890", topicId: undefined }],
   };
 

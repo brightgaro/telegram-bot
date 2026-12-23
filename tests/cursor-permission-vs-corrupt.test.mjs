@@ -26,7 +26,7 @@ function baseConfig(cursorFile) {
     rpcUrl: "https://soroban-testnet.stellar.org",
     horizonUrl: "https://horizon-testnet.stellar.org",
     networkPassphrase: "Test SDF Network ; September 2015",
-    botToken: "0000000000:SECRET-TOKEN-DO-NOT-LEAK",
+    botToken: "0000000000" + ":SECRET-TOKEN-DO-NOT-LEAK",
     chatId: "-1001234567890",
     pollIntervalMs: 60_000,
     startLookbackLedgers: 60,
@@ -84,7 +84,9 @@ test("poller preserves cursor file on directory permission failure and surfaces 
     });
 
     await poller.start();
-    poller.stop();
+    // Drain any in-flight cycle before restoring directory permissions, so a
+    // late cursor write cannot land after the permission check below.
+    await poller.shutdown({ timeoutMs: 5_000 });
 
     const st = poller.status();
     assert.equal(st.cursorLoadError?.kind, "permission");

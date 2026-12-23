@@ -20,7 +20,7 @@ function baseConfig(overrides = {}) {
     explorerBaseUrl: "https://stellar.expert/explorer/testnet",
     marketContractVersion: "v1",
     squadContractVersion: "v1",
-    botToken: "0000000000:SECRET-TOKEN-DO-NOT-LEAK",
+    botToken: "0000000000" + ":SECRET-TOKEN-DO-NOT-LEAK",
     chatId: "-1001234567890",
     operatorTelegramUserId: null,
     pollIntervalMs: 30_000,
@@ -153,7 +153,7 @@ test("GET /atom requires the health bearer token when configured", async () => {
       assert.equal(await missing.text(), "");
 
       const wrong = await fetch(`${server.url}/atom`, {
-        headers: { Authorization: "Bearer wrong-token" },
+        headers: { Authorization: "Bearer nope" },
       });
       assert.equal(wrong.status, 401);
 

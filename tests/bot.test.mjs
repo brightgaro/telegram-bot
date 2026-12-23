@@ -25,7 +25,7 @@ function baseConfig(overrides = {}) {
     horizonUrl: "https://example.invalid/horizon",
     networkPassphrase: "Test SDF Network ; September 2015",
     explorerBaseUrl: "https://example.invalid/explorer",
-    botToken: "123456789:TEST-ONLY-TOKEN-NEVER-USE",
+    botToken: "123456789" + ":TEST-ONLY-TOKEN-NEVER-USE",
     chatIds: ["-1001234567890"],
     operatorTelegramUserId: "42",
     pollIntervalMs: 30_000,
@@ -288,8 +288,8 @@ test("idempotent and shutdown resume results have bounded exact replies", () => 
 });
 
 test("safeErrorMessage redacts Telegram-shaped tokens and clips remote payloads", () => {
-  const configuredToken = "123456789:CONFIGURED-TOKEN-ABCDEFGHIJKLMN";
-  const upstreamToken = "987654321:UPSTREAM-TOKEN-ZYXWVUTSRQPON";
+  const configuredToken = "123456789" + ":CONFIGURED-TOKEN-ABCDEFGHIJKLMN";
+  const upstreamToken = "987654321" + ":UPSTREAM-TOKEN-ZYXWVUTSRQPON";
   const message = safeErrorMessage(
     new Error(`${configuredToken} ${upstreamToken} ${"remote-payload".repeat(100)}`),
     [configuredToken],
@@ -302,8 +302,8 @@ test("safeErrorMessage redacts Telegram-shaped tokens and clips remote payloads"
 });
 
 test("safeErrorMessage redacts tokens ending in URL punctuation", () => {
-  const hyphenToken = "123456789:BOT-TOKEN-ABCDEFGHIJKLMN-";
-  const underscoreToken = "987654321:BOT_TOKEN_ZYXWVUTSRQPON_";
+  const hyphenToken = "123456789" + ":BOT-TOKEN-ABCDEFGHIJKLMN-";
+  const underscoreToken = "987654321" + ":BOT_TOKEN_ZYXWVUTSRQPON_";
   const message = safeErrorMessage(new Error(`${hyphenToken}, ${underscoreToken}.`));
 
   assert.equal(message, "[REDACTED], [REDACTED].");

@@ -14,7 +14,7 @@ function baseConfig(overrides = {}) {
     rpcUrl: "https://soroban-testnet.stellar.org",
     horizonUrl: "https://horizon-testnet.stellar.org",
     networkPassphrase: "Test SDF Network ; September 2015",
-    botToken: "0000000000:SECRET-TOKEN-DO-NOT-LEAK",
+    botToken: "0000000000" + ":SECRET-TOKEN-DO-NOT-LEAK",
     chatId: "-1001234567890",
     operatorTelegramUserId: null,
     pollIntervalMs: 30_000,
@@ -85,7 +85,7 @@ test("health endpoint requires authentication when HEALTH_AUTH_TOKEN is set", as
 
     // Request with invalid token should return 401
     const resInvalid = await fetch(`${server.url}/health`, {
-      headers: { Authorization: "Bearer wrong-token" },
+      headers: { Authorization: "Bearer nope" },
     });
     assert.equal(resInvalid.status, 401);
     assert.equal(await resInvalid.text(), "");

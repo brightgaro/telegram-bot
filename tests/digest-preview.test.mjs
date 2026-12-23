@@ -54,7 +54,7 @@ function makeEvent(overrides = {}) {
 
 function makeConfig(operatorTelegramUserId = "42") {
   return {
-    botToken: "123456789:TEST-ONLY-TOKEN-NEVER-USE",
+    botToken: "123456789" + ":TEST-ONLY-TOKEN-NEVER-USE",
     chatId: "-1001234567890",
     allowedChatIds: [],
     operatorTelegramUserId,

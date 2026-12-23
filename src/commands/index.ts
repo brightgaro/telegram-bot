@@ -23,6 +23,10 @@ import "./about.js";
 import "./menu.js";
 import "./status.js";
 import "./events.js";
+import "./activity.js";
+import "./claim.js";
+import "./closing.js";
+import "./fees.js"; // operator-only: summarize fee events from retained window
 import "./audit.js";
 import "./contracts.js";
 import "./filters.js";
@@ -35,6 +39,7 @@ import "./resume.js";
 import "./follow.js";
 import "./unfollow.js";
 import "./follows.js";
+import "./leaderboard.js";
 import "./log-export.js"; // hidden: operator log export
 import "./match-preview.js"; // hidden: operator subscription match count
 import "./digest-preview.js"; // hidden: operator pending digest preview
@@ -108,6 +113,7 @@ export {
 export { aboutMessage, aboutCommand } from "./about.js";
 export { helpCommand, helpMessage, startCommand } from "./help.js";
 export { auditCommand, renderAuditForTelegram } from "./audit.js";
+export { claimCommand } from "./claim.js";
 export { contractsCommand, contractsMessage } from "./contracts.js";
 export { filtersCommand, filtersMessage } from "./filters.js";
 export { healthCommand, healthMessage } from "./health.js";
@@ -141,6 +147,12 @@ export {
   toCanonicalEventSummary,
   type CanonicalEventSummary,
 } from "./events.js";
+export {
+  activityCommand,
+  activityWindow,
+  resolveActivityEvents,
+  toActivityEvent,
+} from "./activity.js";
 export { logExportCommand } from "./log-export.js";
 export {
   matchPreviewCommand,
@@ -152,6 +164,14 @@ export {
   digestPreviewCommand,
   DIGEST_PREVIEW_UNAVAILABLE,
 } from "./digest-preview.js";
+export { feesCommand, feesMessage } from "./fees.js";
 export { followCommand, followQuotaMessage } from "./follow.js";
 export { unfollowCommand } from "./unfollow.js";
 export { followsCommand } from "./follows.js";
+export {
+  ChallengerPayoutStore,
+  LEADERBOARD_MAX_ROWS,
+  leaderboardCommand,
+  leaderboardCommandMessage,
+  resolvePayoutEvents,
+} from "./leaderboard.js";
